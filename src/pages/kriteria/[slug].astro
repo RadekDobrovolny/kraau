@@ -45,7 +45,10 @@ const examples = (await getExamples()).filter((example) => example.links.some((l
         </ol>
         <div class="reflection__footer">
           <p class="reflection__status" data-reflection-status role="status"><i class="fa-solid fa-lock" aria-hidden="true"></i> Poznámky se ukládají jen v tomto prohlížeči a nikam se neodesílají. Do PDF je dostanete tlačítkem „Vytisknout nebo uložit jako PDF“.</p>
-          <button type="button" class="text-button" data-reflection-clear><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Smazat poznámky</span></button>
+          <div class="reflection__actions">
+            <a class="text-button" href={withBase('moje-reflexe/')}><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span>Mapa všech reflexí</span></a>
+            <button type="button" class="text-button" data-reflection-clear><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Smazat poznámky</span></button>
+          </div>
         </div>
       </section>
       <section class="criterion-actions" aria-label="Tisk a zdroj">
@@ -86,7 +89,7 @@ const examples = (await getExamples()).filter((example) => example.links.some((l
       panels.forEach((panel) => panel.classList.toggle('is-chosen', panel.dataset.levelPanel === chosen));
     };
     const save = () => {
-      const data = { level: choices.find((choice) => choice.checked)?.value ?? null, notes: Object.fromEntries(notes.map((area) => [area.dataset.note, area.value])) };
+      const data = { level: choices.find((choice) => choice.checked)?.value ?? null, notes: Object.fromEntries(notes.map((area) => [area.dataset.note, area.value])), updated: new Date().toISOString() };
       const empty = data.level === null && notes.every((area) => !area.value.trim());
       try {
         if (empty) localStorage.removeItem(key); else localStorage.setItem(key, JSON.stringify(data));
