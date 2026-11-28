@@ -27,6 +27,7 @@ const countFor = (id: string) => criteria.filter((item) => item.competenceId.sta
 <div class="framework-views" data-framework-views data-view="list">
   <div class="view-switch" role="group" aria-label="Zobrazení oblastí" data-view-switch hidden>
     <button type="button" data-view-button="cycle" aria-pressed="false"><i class="fa-solid fa-arrows-spin" aria-hidden="true"></i> Cyklus výuky</button>
+    <button type="button" data-view-button="map" aria-pressed="false"><i class="fa-solid fa-table-cells" aria-hidden="true"></i> Mapa</button>
     <button type="button" data-view-button="list" aria-pressed="true"><i class="fa-solid fa-list" aria-hidden="true"></i> Seznam</button>
   </div>
   <script is:inline>
@@ -35,7 +36,7 @@ const countFor = (id: string) => criteria.filter((item) => item.competenceId.sta
       var root = document.currentScript.closest('[data-framework-views]');
       var view = 'cycle';
       try { view = localStorage.getItem('kraau:pohled-oblasti') || 'cycle'; } catch (e) {}
-      root.dataset.view = view === 'list' ? 'list' : 'cycle';
+      root.dataset.view = view === 'list' || view === 'map' ? view : 'cycle';
     })();
   </script>
 
@@ -86,6 +87,23 @@ const countFor = (id: string) => criteria.filter((item) => item.competenceId.sta
     </div>
   </section>
 
+  <section class="overview-map" aria-label="Mapa rámce: 6 oblastí, 19 kompetencí, 61 kritérií" data-overview-map>
+    <p class="overview-map__intro">Celý rámec na jedné ploše. Každé kritérium má stejně velkou dlaždici, takže je vidět, kolik jich která oblast a kompetence má. Najetím nebo zaměřením uvidíte název, kliknutím kritérium otevřete. Tečka označuje kritéria, ke kterým máte poznámky k reflexi.</p>
+    <div class="overview-map__areas">
+      {areas.map((area) => {
+        const areaCompetences = competences.filter((item) => item.areaId === area.id);
+        return <section class="overview-area" aria-labelledby={`overview-area-${area.id}`}>
+          <h3 id={`overview-area-${area.id}`}><a href={areaUrl(area.id)}><span class="overview-area__number">{area.id.padStart(2, '0')}</span> {roles[area.id].short}</a><span class="overview-area__count">{countFor(area.id)} kritérií</span></h3>
+          {areaCompetences.map((competence) => <div class="overview-competence">
+            <p class="overview-competence__title"><a href={competenceUrl(competence.id)}><span>{competence.id}</span> {displayTitle(competence.title)}</a></p>
+            <ul>{criteria.filter((criterion) => criterion.competenceId === competence.id).map((criterion) => <li><a class="overview-tile" href={criterionUrl(criterion.id)} data-overview-tile={criterion.id} data-title={displayTitle(criterion.title)}><span class="sr-only">Kritérium </span>{criterion.id}<span class="sr-only">: {displayTitle(criterion.title)}</span></a></li>)}</ul>
+          </div>)}
+        </section>;
+      })}
+    </div>
+    <div class="map-tooltip overview-map__tooltip" data-overview-tooltip role="tooltip" hidden></div>
+  </section>
+
   <div class="framework-views__list">
     <FrameworkExplorer areas={areas} competences={competences} criteria={criteria} />
   </div>
@@ -102,7 +120,45 @@ const countFor = (id: string) => criteria.filter((item) => item.competenceId.sta
     };
     buttons.forEach((button) => button.addEventListener('click', () => setView(button.dataset.viewButton!, true)));
     switcher.hidden = false;
-    setView(root.dataset.view === 'list' ? 'list' : 'cycle', false);
+    setView(root.dataset.view === 'list' || root.dataset.view === 'map' ? root.dataset.view : 'cycle', false);
+
+    /* Přehledová mapa: bublina s názvem kritéria a tečka u kritérií s poznámkou. */
+    const overview = root.querySelector<HTMLElement>('[data-overview-map]');
+    if (overview) {
+      const tip = overview.querySelector<HTMLElement>('[data-overview-tooltip]')!;
+      overview.querySelectorAll<HTMLAnchorElement>('[data-overview-tile]').forEach((tile) => {
+        try { if (localStorage.getItem(`kraau:reflexe:${tile.dataset.overviewTile}`)) tile.classList.add('has-note'); } catch { /* bez poznámek */ }
+        const show = () => {
+          tip.replaceChildren();
+          const id = document.createElement('p');
+          id.className = 'map-tooltip__id';
+          id.textContent = `Kritérium ${tile.dataset.overviewTile}`;
+          const title = document.createElement('p');
+          title.className = 'map-tooltip__title';
+          title.textContent = tile.dataset.title ?? '';
+          tip.append(id, title);
+          if (tile.classList.contains('has-note')) {
+            const note = document.createElement('p');
+            note.className = 'map-tooltip__muted';
+            note.textContent = 'Máte k němu poznámku.';
+            tip.append(note);
+          }
+          tip.hidden = false;
+          const box = tile.getBoundingClientRect();
+          const host = overview.getBoundingClientRect();
+          const width = tip.offsetWidth;
+          tip.style.left = `${Math.max(0, Math.min(box.left - host.left + box.width / 2 - width / 2, host.width - width))}px`;
+          const header = document.querySelector('.site-header')?.getBoundingClientRect().bottom ?? 0;
+          const fitsAbove = box.top - tip.offsetHeight - 10 > header + 8;
+          tip.style.top = `${fitsAbove ? box.top - host.top - tip.offsetHeight - 10 : box.bottom - host.top + 10}px`;
+        };
+        const hide = () => { tip.hidden = true; };
+        tile.addEventListener('mouseenter', show);
+        tile.addEventListener('focus', show);
+        tile.addEventListener('mouseleave', hide);
+        tile.addEventListener('blur', hide);
+      });
+    }
 
     const nodes = [...root.querySelectorAll<HTMLButtonElement>('[data-cycle-node]')];
     const panels = [...root.querySelectorAll<HTMLElement>('[data-cycle-panel]')];

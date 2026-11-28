@@ -796,8 +796,9 @@ p { margin: 0 0 1rem; }
 .view-switch button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; background: #fff; color: var(--muni-blue); font: inherit; font-size: .92rem; font-weight: 700; cursor: pointer; }
 .view-switch button + button { border-left: 1px solid var(--muni-blue); }
 .view-switch button[aria-pressed="true"] { background: var(--muni-blue); color: #fff; }
-.framework-views[data-view="list"] .teaching-cycle { display: none; }
-.framework-views[data-view="cycle"] .framework-views__list { display: none; }
+.framework-views:not([data-view="cycle"]) .teaching-cycle { display: none; }
+.framework-views:not([data-view="map"]) .overview-map { display: none; }
+.framework-views:not([data-view="list"]) .framework-views__list { display: none; }
 .teaching-cycle { display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 40px; align-items: start; padding: 22px 0 30px; }
 .teaching-cycle__diagram { position: relative; aspect-ratio: 1; border: 2px dashed var(--line); border-radius: 28px; }
 .teaching-cycle__ring { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -861,6 +862,42 @@ p { margin: 0 0 1rem; }
   .teaching-cycle__loop { position: static; order: 6; text-align: center; margin-top: -6px; }
 }
 @media print { .view-switch { display: none !important; } }
+
+/* ===== Přehledová mapa rámce ===== */
+.overview-map { position: relative; padding: 18px 0 30px; }
+.overview-map__intro { max-width: 760px; margin: 0 0 20px; color: var(--ink-2); font-size: .94rem; }
+.overview-map__areas { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--muni-blue); }
+.overview-area { padding: 14px 12px 8px; border-right: 1px solid var(--line); }
+.overview-area:last-child { border-right: 0; }
+.overview-area h3 { display: grid; gap: 4px; min-height: 4.6em; margin: 0 0 10px; font-size: .9rem; line-height: 1.25; }
+.overview-area h3 a { color: var(--ink); text-decoration: none; }
+.overview-area h3 a:hover { color: var(--muni-blue); text-decoration: underline; }
+.overview-area__number { font-family: var(--font-mono); font-weight: 500; color: var(--muni-blue); }
+.overview-area__count { font-family: var(--font-mono); font-size: .68rem; font-weight: 400; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.overview-competence { padding: 10px 0 12px; border-top: 1px solid var(--line); }
+.overview-competence__title { margin: 0 0 8px; font-size: .78rem; line-height: 1.3; }
+.overview-competence__title a { color: var(--ink-2); text-decoration: none; }
+.overview-competence__title a:hover { color: var(--muni-blue); text-decoration: underline; }
+.overview-competence__title span { font-family: var(--font-mono); color: var(--muni-blue); margin-right: 3px; }
+.overview-competence ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.overview-tile { position: relative; display: grid; place-items: center; width: 50px; height: 40px; border-radius: 4px; background: var(--soft); box-shadow: inset 0 0 0 1px var(--line); color: var(--muni-blue); font-family: var(--font-mono); font-size: .7rem; text-decoration: none; transition: background .12s, color .12s, transform .12s; }
+.overview-tile:hover, .overview-tile:focus-visible { background: var(--muni-blue); color: #fff; transform: translateY(-2px); outline: none; box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--ink); z-index: 1; }
+.overview-tile.has-note::after { content: ""; position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: var(--muni-blue); box-shadow: 0 0 0 2px #fff; }
+.overview-tile.has-note:hover::after, .overview-tile.has-note:focus-visible::after { background: var(--arts-blue); box-shadow: none; }
+@media (max-width: 1000px) {
+  .overview-map__areas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .overview-area:nth-child(3n) { border-right: 0; }
+  .overview-area:nth-child(n+4) { border-top: 2px solid var(--muni-blue); }
+}
+@media (max-width: 560px) {
+  .overview-map__areas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .overview-area { padding-inline: 8px; }
+  .overview-area:nth-child(3n) { border-right: 1px solid var(--line); }
+  .overview-area:nth-child(2n) { border-right: 0; }
+  .overview-area:nth-child(n+3) { border-top: 2px solid var(--muni-blue); }
+  .overview-tile { width: 46px; }
+  .view-switch button { padding: 0 12px; }
+}
 
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .print-only { display: none; }
