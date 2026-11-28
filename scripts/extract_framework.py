@@ -241,6 +241,11 @@ def main():
     if "ZPROSTŘEDOVÁVÁM" not in misspelled["title"]:
         raise ValueError("The known misspelling in 1.2.4 has changed; review the correction")
     misspelled["title"] = misspelled["title"].replace("ZPROSTŘEDOVÁVÁM", "ZPROSTŘEDKOVÁVÁM")
+    stress = next(item for item in criteria if item["id"] == "6.3.2")
+    # Missing letter in the source cell, level 1 (p. 30).
+    if "zvádání" not in stress["levels"][1]:
+        raise ValueError("The known misspelling in 6.3.2 has changed; review the correction")
+    stress["levels"][1] = stress["levels"][1].replace("zvádání", "zvládání")
     pages = {int(page.get("number")): page for page in root.findall("page")}
     background = fix_prose(prose_paragraphs(pages[2], min_top=190), BACKGROUND_FIXES)
     output = {
@@ -264,6 +269,7 @@ def main():
             "2.1.3, úroveň 3: V PDF je na konci buňky oříznutý začátek slova „cílů“; na webu je doplněno „c“ a koncová tečka.",
             "1.2.4, název kritéria: V PDF chybí písmeno ve slově „zprostředkovávám“; na webu je doplněno.",
             "6.1.3, úroveň 3: V PDF je na konci věty zdvojená tečka; na webu je jen jedna.",
+            "6.3.2, úroveň 1: V PDF chybí písmeno ve slově „zvládání“; na webu je doplněno.",
             "Východiska rámce (stránka O nástroji): opraveny uvozovky, mezery před čárkou, rozdělené slovo „Standard“, zdvojené „se“ a sjednocen název národního Kompetenčního rámce absolventa a absolventky učitelství."
         ],
         "background": background,

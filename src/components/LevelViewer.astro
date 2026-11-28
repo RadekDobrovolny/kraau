@@ -2,20 +2,31 @@
 import type { Criterion, Example } from '../lib/framework';
 import { exampleTypeIcon, exampleUrl } from '../lib/framework';
 import type { SecretLevel } from '../lib/hiddenCurriculum';
-interface Props { criterion: Criterion; examples?: Example[]; secretLevel?: SecretLevel }
-const { criterion, examples = [], secretLevel } = Astro.props;
+import { levelChanges } from '../lib/levelChanges';
+interface Props { criterion: Criterion; examples?: Example[]; secretLevel?: SecretLevel; showChanges?: boolean }
+const { criterion, examples = [], secretLevel, showChanges = false } = Astro.props;
+const changes = levelChanges(criterion.levels);
 const examplesFor = (level: number) =>
   examples.filter((example) => example.links.some((link) => link.criterionId === criterion.id && link.level === level));
 ---
-<section class="level-viewer" aria-labelledby="levels-heading">
+<section class="level-viewer" aria-labelledby="levels-heading" data-level-viewer data-changes="off">
   <h2 id="levels-heading" class="sr-only">Úrovně profesního rozvoje</h2>
+  {showChanges && <div class="level-changes-bar" data-changes-bar hidden>
+    <button type="button" class="text-button" data-changes-toggle aria-pressed="false"><i class="fa-solid fa-highlighter" aria-hidden="true"></i><span>Zvýraznit, co se mezi úrovněmi mění</span></button>
+    <p class="level-changes-note">Zvýrazněná slova jsou nová oproti předchozí úrovni, pod textem je, co z ní ubylo. Jde o automatické porovnání textů, berte ho jako vodítko pro čtení.</p>
+  </div>}
   <div class="level-grid">
     <div class="level-grid__head"><span>Úroveň</span><span>Popis profesního jednání</span><span class="level-grid__head-examples">Ukázka z praxe</span></div>
     {criterion.levels.map((text, level) => {
       const levelExamples = examplesFor(level);
       return <section class="level-panel" id={`uroven-${level}`} data-level-panel={level} aria-labelledby={`level-heading-${level}`}>
         <h3 id={`level-heading-${level}`}><span class="sr-only">Úroveň </span><span class="level-panel__number">{level}</span></h3>
-        <p>{text}</p>
+        {showChanges
+          ? <div class="level-panel__text">
+              <p>{changes[level].segments.map((segment) => segment.added ? <mark class="level-added">{segment.text}</mark> : segment.text)}</p>
+              {level > 0 && changes[level].removed.length > 0 && <p class="level-removed"><span>Oproti úrovni {level - 1} ubylo:</span> {changes[level].removed.map((word, index) => <><s>{word}</s>{index < changes[level].removed.length - 1 && ', '}</>)}</p>}
+            </div>
+          : <p>{text}</p>}
         <div class="level-panel__examples">
           {levelExamples.length > 0 && <ul aria-label={`Ukázky z praxe k úrovni ${level}`}>
             {levelExamples.map((example) => <li>
@@ -41,6 +52,28 @@ const examplesFor = (level: number) =>
 </section>
 
 <script>
+  /* Co se mezi úrovněmi mění: přepínač zvýraznění, volba se pamatuje v prohlížeči. */
+  document.querySelectorAll<HTMLElement>('[data-level-viewer]').forEach((viewer) => {
+    const bar = viewer.querySelector<HTMLElement>('[data-changes-bar]');
+    const toggle = viewer.querySelector<HTMLButtonElement>('[data-changes-toggle]');
+    if (!bar || !toggle) return;
+    const label = toggle.querySelector('span')!;
+    const apply = (on: boolean) => {
+      viewer.dataset.changes = on ? 'on' : 'off';
+      toggle.setAttribute('aria-pressed', String(on));
+      label.textContent = on ? 'Skrýt zvýraznění změn' : 'Zvýraznit, co se mezi úrovněmi mění';
+    };
+    let on = false;
+    try { on = localStorage.getItem('kraau:zmeny-urovni') === 'on'; } catch { /* výchozí vypnuto */ }
+    toggle.addEventListener('click', () => {
+      on = !on;
+      apply(on);
+      try { localStorage.setItem('kraau:zmeny-urovni', on ? 'on' : 'off'); } catch { /* jen bez zapamatování */ }
+    });
+    bar.hidden = false;
+    apply(on);
+  });
+
   /* Skryté kurikulum: dvojklik na číslo 3 odhalí neoficiální úroveň 4 (jen u kritérií, která ji mají). */
   const secret = document.querySelector<HTMLElement>('[data-secret-level]');
   const three = document.querySelector<HTMLElement>('[data-level-panel="3"] .level-panel__number');
