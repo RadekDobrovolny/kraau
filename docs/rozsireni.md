@@ -19,7 +19,7 @@ zůstala jen redakční oprava 6.3.2 (viz níže).
 
 - `npm run dev`: všechna zapnutá.
 - Náhled: `PUBLIC_KRAAU_EXTENSIONS_PREVIEW=true npm run build`, pak `npm run preview`.
-- Živý web: vypnutá, dokud nejsou v `features.ts` schválená. Deploy workflow proměnnou
+- Živý web: od 1. 12. 2026 jsou všechna tři zapnutá (`approved` = `true` ve `features.ts`); zadavatel je zatím neschválil. Vypnutí: přepnout na `false` a pushnout.
   nenastavuje, takže sloučení větve do `main` živý web nezmění (stránka `/moje-reflexe/`
   se nepostaví, sekce na stránce Jak nástroj použít se nevykreslí).
 

@@ -13,11 +13,11 @@
  */
 const approved = {
   /** 1 · Moje reflexe (mapa reflexe): stránka /moje-reflexe/, položka „Moje reflexe“ v menu a odkaz u kritéria. */
-  reflectionMap: false,
+  reflectionMap: true,
   /** 2 · Cyklus výuky: pohled na oblasti jako cyklus v sekci „Jak je rámec uspořádaný“ na stránce Jak nástroj použít. */
-  teachingCycle: false,
+  teachingCycle: true,
   /** 3 · Přehledová mapa: pohled „Všechna kritéria“ (61 dlaždic na jedné ploše), tamtéž. */
-  overviewMap: false,
+  overviewMap: true,
 };
 
 const preview = import.meta.env.DEV || import.meta.env.PUBLIC_KRAAU_EXTENSIONS_PREVIEW === 'true';
