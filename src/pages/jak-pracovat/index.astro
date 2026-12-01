@@ -3,14 +3,19 @@ import SiteLayout from '../../layouts/SiteLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import LevelViewer from '../../components/LevelViewer.astro';
 import OwlIcon from '../../components/OwlIcon.astro';
+import FrameworkOverview from '../../components/FrameworkOverview.astro';
+import { features } from '../../lib/features';
 import source from '../../data/framework.json';
 import { criterionUrl, displayTitle, exampleTypeIcon, exampleUrl, getExamples, getFramework, withBase } from '../../lib/framework';
-const { criteria } = await getFramework();
+const { areas, competences, criteria } = await getFramework();
+/* Rozšíření „Cyklus výuky“ a „Přehledová mapa“ (src/lib/features.ts): sekce se ukáže, jen když je zapnuté aspoň jedno. */
+const structureViews = [...(features.teachingCycle ? ['cycle' as const] : []), ...(features.overviewMap ? ['map' as const] : [])];
 const sample = criteria.find((item) => item.id === '1.1.1')!;
 const examples = await getExamples();
 const toc = [
   ['postup', 'Tři kroky pro reflexi'],
   ['urovne', 'Co znamenají úrovně'],
+  ...(structureViews.length ? [['usporadani', 'Jak je rámec uspořádaný']] : []),
   ['podle-role', 'Práce podle role'],
   ['ukazky', 'Ukázky z praxe'],
   ['vychodiska', 'Východiska rámce'],
@@ -46,6 +51,11 @@ const toc = [
       <section class="mindset" aria-labelledby="sample-mindset"><p class="eyebrow mindset__label">Mindset</p><div class="mindset__heading"><span class="mindset__icon" aria-hidden="true"><OwlIcon /></span><h3 id="sample-mindset">Co stojí za jednáním</h3></div><div class="mindset__body"><p>{sample.mindset}</p></div></section>
       <LevelViewer criterion={sample} examples={examples} />
     </section>
+
+    {structureViews.length > 0 && <section class="page-section methodology-structure" aria-labelledby="usporadani">
+      <div class="section-heading"><div><p class="eyebrow">Orientace v rámci</p><h2 id="usporadani">Jak je rámec uspořádaný</h2><p>Dva pohledy na stejných 6 oblastí, 19 kompetencí a 61 kritérií.</p></div></div>
+      <FrameworkOverview areas={areas} competences={competences} criteria={criteria} views={structureViews} />
+    </section>}
 
     <div class="prose methodology-page">
       <h2 id="podle-role">Práce podle role</h2>

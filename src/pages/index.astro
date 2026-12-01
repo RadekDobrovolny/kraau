@@ -1,6 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
-import FrameworkOverview from '../components/FrameworkOverview.astro';
+import FrameworkExplorer from '../components/FrameworkExplorer.astro';
 import { getFramework, withBase } from '../lib/framework';
 import { seventhArea } from '../lib/hiddenCurriculum';
 const { areas, competences, criteria } = await getFramework();
@@ -20,7 +20,7 @@ const { areas, competences, criteria } = await getFramework();
   </section>
   <section class="shell home-framework" id="ramec" aria-labelledby="framework-heading">
     <header class="home-framework__heading"><div><p class="eyebrow">Obsah rámce</p><h2 id="framework-heading">Šest oblastí učitelské praxe</h2></div><p>19 kompetencí · 61 kritérií</p></header>
-    <FrameworkOverview areas={areas} competences={competences} criteria={criteria} />
+    <FrameworkExplorer areas={areas} competences={competences} criteria={criteria} />
   </section>
 
   <dialog class="secret-dialog" data-seventh-area aria-labelledby="seventh-area-title">

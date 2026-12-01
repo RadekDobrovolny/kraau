@@ -2,9 +2,11 @@
 import type { Area, Competence, Criterion } from '../lib/framework';
 import { areaUrl, competenceUrl, criterionUrl, displayTitle } from '../lib/framework';
 import FrameworkExplorer from './FrameworkExplorer.astro';
+import { features } from '../lib/features';
 
-interface Props { areas: Area[]; competences: Competence[]; criteria: Criterion[] }
-const { areas, competences, criteria } = Astro.props;
+type View = 'cycle' | 'map' | 'list';
+interface Props { areas: Area[]; competences: Competence[]; criteria: Criterion[]; views?: View[] }
+const { areas, competences, criteria, views: wanted = ['cycle', 'map', 'list'] } = Astro.props;
 
 /*
   Cyklus výuky: oblasti 2–5 jako fáze pedagogické činnosti v čase (příprava → realizace → vyhodnocení,
@@ -22,25 +24,29 @@ const roles: Record<string, { short: string; phase: string; note: string }> = {
 const positions: Record<string, string> = { '1': 'center', '2': 'top', '3': 'right', '4': 'bottom', '5': 'left', '6': 'frame' };
 const order = ['6', '1', '2', '3', '4', '5'];
 const areaById = new Map(areas.map((area) => [area.id, area]));
+/* Rozšíření „Cyklus výuky“ a „Přehledová mapa“ (src/lib/features.ts). Bez nich zůstane jen seznam jako dřív. */
+const views = wanted.filter((view) => (view === 'cycle' ? features.teachingCycle : view === 'map' ? features.overviewMap : true));
+const showList = views.includes('list');
 const countFor = (id: string) => criteria.filter((item) => item.competenceId.startsWith(`${id}.`)).length;
 ---
-<div class="framework-views" data-framework-views data-view="list">
-  <div class="view-switch" role="group" aria-label="Zobrazení oblastí" data-view-switch hidden>
-    <button type="button" data-view-button="cycle" aria-pressed="false"><i class="fa-solid fa-arrows-spin" aria-hidden="true"></i> Cyklus výuky</button>
-    <button type="button" data-view-button="map" aria-pressed="false"><i class="fa-solid fa-table-cells" aria-hidden="true"></i> Mapa</button>
-    <button type="button" data-view-button="list" aria-pressed="true"><i class="fa-solid fa-list" aria-hidden="true"></i> Seznam</button>
+{views.length === 0 ? null : views.length === 1 && showList ? <FrameworkExplorer areas={areas} competences={competences} criteria={criteria} /> : <div class="framework-views" data-framework-views data-view={views[0]} data-views={views.join(' ')}>
+  <div class="view-switch" role="group" aria-label="Zobrazení oblastí" data-view-switch hidden data-single={views.length > 1 ? undefined : ''}>
+    {features.teachingCycle && <button type="button" data-view-button="cycle" aria-pressed="false"><i class="fa-solid fa-arrows-spin" aria-hidden="true"></i> Cyklus výuky</button>}
+    {features.overviewMap && <button type="button" data-view-button="map" aria-pressed="false"><i class="fa-solid fa-table-cells" aria-hidden="true"></i> Všechna kritéria</button>}
+    {showList && <button type="button" data-view-button="list" aria-pressed="true"><i class="fa-solid fa-list" aria-hidden="true"></i> Seznam</button>}
   </div>
   <script is:inline>
     /* Před vykreslením zvolí uložený pohled (výchozí cyklus), aby obsah neproblikl. Bez JS zůstane seznam. */
     (function () {
       var root = document.currentScript.closest('[data-framework-views]');
-      var view = 'cycle';
-      try { view = localStorage.getItem('kraau:pohled-oblasti') || 'cycle'; } catch (e) {}
-      root.dataset.view = view === 'list' || view === 'map' ? view : 'cycle';
+      var allowed = root.dataset.views.split(' ');
+      var view = allowed[0];
+      try { view = localStorage.getItem('kraau:pohled-oblasti') || allowed[0]; } catch (e) {}
+      root.dataset.view = allowed.indexOf(view) >= 0 ? view : allowed[0];
     })();
   </script>
 
-  <section class="teaching-cycle" aria-label="Oblasti rámce jako cyklus výuky" data-teaching-cycle>
+  {features.teachingCycle && <section class="teaching-cycle" aria-label="Oblasti rámce jako cyklus výuky" data-teaching-cycle>
     <div class="teaching-cycle__diagram">
       <svg class="teaching-cycle__ring" viewBox="0 0 600 600" aria-hidden="true" focusable="false">
         <defs>
@@ -85,9 +91,9 @@ const countFor = (id: string) => criteria.filter((item) => item.competenceId.sta
         </div>;
       })}
     </div>
-  </section>
+  </section>}
 
-  <section class="overview-map" aria-label="Mapa rámce: 6 oblastí, 19 kompetencí, 61 kritérií" data-overview-map>
+  {features.overviewMap && <section class="overview-map" aria-label="Mapa rámce: 6 oblastí, 19 kompetencí, 61 kritérií" data-overview-map>
     <p class="overview-map__intro">Celý rámec na jedné ploše. Každé kritérium má stejně velkou dlaždici, takže je vidět, kolik jich která oblast a kompetence má. Najetím nebo zaměřením uvidíte název, kliknutím kritérium otevřete. Tečka označuje kritéria, ke kterým máte poznámky k reflexi.</p>
     <div class="overview-map__areas">
       {areas.map((area) => {
@@ -102,12 +108,12 @@ const countFor = (id: string) => criteria.filter((item) => item.competenceId.sta
       })}
     </div>
     <div class="map-tooltip overview-map__tooltip" data-overview-tooltip role="tooltip" hidden></div>
-  </section>
+  </section>}
 
-  <div class="framework-views__list">
+  {showList && <div class="framework-views__list">
     <FrameworkExplorer areas={areas} competences={competences} criteria={criteria} />
-  </div>
-</div>
+  </div>}
+</div>}
 
 <script>
   document.querySelectorAll<HTMLElement>('[data-framework-views]').forEach((root) => {
@@ -119,8 +125,9 @@ const countFor = (id: string) => criteria.filter((item) => item.competenceId.sta
       if (remember) { try { localStorage.setItem('kraau:pohled-oblasti', view); } catch { /* jen bez zapamatování */ } }
     };
     buttons.forEach((button) => button.addEventListener('click', () => setView(button.dataset.viewButton!, true)));
-    switcher.hidden = false;
-    setView(root.dataset.view === 'list' || root.dataset.view === 'map' ? root.dataset.view : 'cycle', false);
+    if (!switcher.hasAttribute('data-single')) switcher.hidden = false;
+    const allowed = (root.dataset.views ?? 'list').split(' ');
+    setView(allowed.includes(root.dataset.view ?? '') ? root.dataset.view! : allowed[0], false);
 
     /* Přehledová mapa: bublina s názvem kritéria a tečka u kritérií s poznámkou. */
     const overview = root.querySelector<HTMLElement>('[data-overview-map]');

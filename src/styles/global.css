@@ -480,6 +480,12 @@ p { margin: 0 0 1rem; }
 }
 
 /* ===== Mapa reflexe ===== */
+/* S položkou „Moje reflexe“ v menu se hlavička mezi 821 a 1000 px nevejde: tam už platí mobilní nabídka. */
+@media (min-width: 821px) and (max-width: 1000px) {
+  .site-header--wide-nav .desktop-nav { display: none; }
+  .site-header--wide-nav .header-search { margin-left: auto; }
+  .site-header--wide-nav .mobile-nav { display: block; }
+}
 :root {
   /* Pořadová škála úrovní 0–3: jeden odstín MUNI modré, světlá → tmavá (ověřeno: monotónní L, ΔL ≥ 0,06, světlý konec 2,06:1 vůči bílé). */
   --level-0: #93b4ff; --level-1: #5b7cff; --level-2: #2a3ff0; --level-3: #0000a8;
@@ -930,21 +936,4 @@ p { margin: 0 0 1rem; }
   .reflection__levels input:checked + span { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   a { color: #000; text-decoration: none; }
   .source-note { background: #fff; }
-}
-
-/* ===== Co se mezi úrovněmi mění ===== */
-.level-changes-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin: 4px 0 10px; }
-.level-changes-bar[hidden] { display: none; }
-.level-changes-note { display: none; margin: 0; color: var(--muted); font-size: .84rem; max-width: 640px; }
-.level-viewer[data-changes="on"] .level-changes-note { display: block; }
-.level-changes-bar .text-button[aria-pressed="true"] { background: var(--soft); padding-inline: 10px; }
-mark.level-added { background: transparent; color: inherit; transition: background .2s; }
-.level-viewer[data-changes="on"] mark.level-added { background: #d3efff; box-shadow: inset 0 -2px 0 var(--arts-blue); border-radius: 2px; padding: 0 1px; }
-.level-removed { display: none; margin-top: 6px !important; color: var(--muted); font-size: .86rem !important; }
-.level-removed span { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; margin-right: 4px; }
-.level-viewer[data-changes="on"] .level-removed { display: block; }
-.level-removed s { text-decoration-thickness: 1.5px; }
-@media print {
-  .level-changes-bar { display: none !important; }
-  .level-viewer[data-changes="on"] mark.level-added { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

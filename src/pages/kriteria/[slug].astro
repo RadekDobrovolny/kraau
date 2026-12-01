@@ -4,6 +4,7 @@ import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import LevelViewer from '../../components/LevelViewer.astro';
 import OwlIcon from '../../components/OwlIcon.astro';import type { Area, Competence, Criterion } from '../../lib/framework';
 import { secretLevels } from '../../lib/hiddenCurriculum';
+import { features } from '../../lib/features';
 import { areaUrl, competenceUrl, criterionUrl, displayTitle, getExamples, getFramework, pdfUrl, slug, withBase } from '../../lib/framework';
 
 interface Props { area: Area; competence: Competence; criterion: Criterion; previous?: Criterion; next?: Criterion }
@@ -29,7 +30,7 @@ const examples = (await getExamples()).filter((example) => example.links.some((l
     <article class="criterion-main">
       <header class="criterion-header"><div><p class="eyebrow">Kritérium {criterion.id}</p><h1 class="criterion-title">{displayTitle(criterion.title)}</h1><p class="criterion-context">{competence.id} {displayTitle(competence.title)}</p></div></header>
       <section class="mindset" id="mindset" aria-labelledby="mindset-heading"><p class="eyebrow mindset__label">Mindset</p><div class="mindset__heading"><span class="mindset__icon" aria-hidden="true"><OwlIcon /></span><h2 id="mindset-heading">Co stojí za jednáním</h2></div><div class="mindset__body"><p>{criterion.mindset}</p></div></section>
-      <LevelViewer criterion={criterion} examples={examples} secretLevel={secretLevels[criterion.id]} showChanges />
+      <LevelViewer criterion={criterion} examples={examples} secretLevel={secretLevels[criterion.id]} />
       <section class="reflection" aria-labelledby="reflection-heading" data-reflection={criterion.id}>
         <p class="eyebrow">Pro reflexi nebo společný rozhovor</p><h2 id="reflection-heading">Co z toho plyne pro příští výuku?</h2>
         <ol>
@@ -46,7 +47,7 @@ const examples = (await getExamples()).filter((example) => example.links.some((l
         <div class="reflection__footer">
           <p class="reflection__status" data-reflection-status role="status"><i class="fa-solid fa-lock" aria-hidden="true"></i> Poznámky se ukládají jen v tomto prohlížeči a nikam se neodesílají. Do PDF je dostanete tlačítkem „Vytisknout nebo uložit jako PDF“.</p>
           <div class="reflection__actions">
-            <a class="text-button" href={withBase('moje-reflexe/')}><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span>Mapa všech reflexí</span></a>
+            {features.reflectionMap && <a class="text-button" href={withBase('moje-reflexe/')}><i class="fa-solid fa-table-cells" aria-hidden="true"></i><span>Všechny moje reflexe</span></a>}
             <button type="button" class="text-button" data-reflection-clear><i class="fa-regular fa-trash-can" aria-hidden="true"></i><span>Smazat poznámky</span></button>
           </div>
         </div>

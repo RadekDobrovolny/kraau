@@ -5,6 +5,7 @@ import '../styles/global.css';
 import muniRegular from '../fonts/muni-regular.ttf?url';
 import muniBold from '../fonts/muni-bold.ttf?url';
 import { withBase } from '../lib/framework';
+import { features } from '../lib/features';
 import MuniArtsLogo from '../components/MuniArtsLogo.astro';
 
 interface Props {
@@ -17,7 +18,8 @@ interface Props {
 const { title, description = 'Kompetenční rámec studentů a studentek učitelství pro střední školy.', current, noindex = false } = Astro.props;
 const nav = [
   { id: 'jak', label: 'Jak nástroj použít', path: 'jak-pracovat/' },
-  { id: 'reflexe', label: 'Mapa reflexe', path: 'moje-reflexe/' },
+  /* Rozšíření „Moje reflexe“ (src/lib/features.ts) */
+  ...(features.reflectionMap ? [{ id: 'reflexe', label: 'Moje reflexe', path: 'moje-reflexe/' }] as const : []),
   { id: 'o-projektu', label: 'O nástroji', path: 'o-projektu/' },
 ] as const;
 const canonical = new URL(Astro.url.pathname, Astro.site).toString();
@@ -38,7 +40,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site).toString();
   </head>
   <body>
     <a class="skip-link" href="#obsah">Přejít na obsah</a>
-    <header class="site-header">
+    <header class:list={['site-header', { 'site-header--wide-nav': features.reflectionMap }]}>
       <div class="shell site-header__inner">
         <a class="brand" href={withBase('')} aria-label="KRAAU, úvodní stránka">
           <span class="brand__mark" aria-hidden="true">K</span>

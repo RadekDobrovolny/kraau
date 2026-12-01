@@ -2,6 +2,12 @@
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import Breadcrumbs from '../../components/Breadcrumbs.astro';
 import { criterionUrl, displayTitle, getFramework, withBase } from '../../lib/framework';
+import { features } from '../../lib/features';
+
+/* Rozšíření „Moje reflexe“ (src/lib/features.ts): bez schválení se stránka na živém webu nestaví. */
+export function getStaticPaths() {
+  return features.reflectionMap ? [{ params: { stranka: undefined } }] : [];
+}
 
 const { areas, competences, criteria } = await getFramework();
 /* Texty úrovní pro bublinu a přehled poznámek; samotné volby čte skript z localStorage. */
@@ -11,12 +17,12 @@ const mapData = Object.fromEntries(criteria.map((criterion) => [criterion.id, {
   levels: criterion.levels,
 }]));
 ---
-<SiteLayout title="Mapa reflexe" description="Přehled kritérií, o kterých jste už přemýšleli, a vašich poznámek. Uloženo jen ve vašem prohlížeči." current="reflexe">
+<SiteLayout title="Moje reflexe" description="Přehled kritérií, o kterých jste už přemýšleli, a vašich poznámek. Uloženo jen ve vašem prohlížeči." current="reflexe">
   <div class="shell">
-    <Breadcrumbs items={[{ label: 'Úvod', href: withBase('') }, { label: 'Mapa reflexe' }]} />
+    <Breadcrumbs items={[{ label: 'Úvod', href: withBase('') }, { label: 'Moje reflexe' }]} />
     <header class="page-heading">
-      <p class="eyebrow">Moje reflexe</p>
-      <h1>Mapa reflexe</h1>
+      <p class="eyebrow">Mapa reflexe</p>
+      <h1>Moje reflexe</h1>
       <p class="lede">Kde jste už o své praxi přemýšleli a kterou úroveň jste u kritéria zvolili jako nejbližší. Nejde o hodnocení: úrovně nejsou známky a prázdné místo neznamená nedostatek, jen kritérium, ke kterému jste se zatím nedostali.</p>
     </header>
 
